@@ -1,0 +1,18 @@
+#!/bin/sh
+
+# Only run when interface comes UP
+[ "$ACTION" = "ifup" ] || exit 0
+
+# Skip LAN or loopback interfaces
+case "$INTERFACE" in
+    lan|br-lan|lo)
+        exit 0
+        ;;
+esac
+
+logger -t sync_modem_time " Interface $INTERFACE is up on $DEVICE, now syncing modem time..."
+
+# Call your sync script
+/usr/bin/sync_modem_time.sh && \
+    logger -t sync_modem_time " Time sync successful" || \
+    logger -t sync_modem_time " Time sync failed"
